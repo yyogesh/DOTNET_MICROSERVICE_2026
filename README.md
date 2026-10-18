@@ -109,3 +109,64 @@ dotnet dev-certs https --trust
 
 
 415
+
+
+dotnet add src/Services/Catalog/Catalog.API package Carter
+
+
+public static class StringExtensions
+{
+    public static bool IsValidEmail(this string email)
+    {
+        return email.Contains("@");
+    }
+}
+
+string email = "test@gmail.com";
+
+bool result = email.IsValidEmail();
+
+
+public static class StringExtensions
+{
+    extension(string email)
+    {
+        public bool IsValidEmail()
+        {
+            return email.Contains("@");
+        }
+
+        public bool IsValidEmail()
+        {
+            return email.Contains("@");
+        }
+    }
+}
+
+
+src/Services/Catalog/Catalog.API/
+├── Filters/
+│   └── RequestTimingFilter.cs          ← unchanged
+├── Products/
+│   ├── Product.cs                      ← unchanged
+│   ├── InMemoryProductStore.cs         ← now stores Products, makes no decisions
+│   ├── IPricedRequest.cs               ← moved out of ProductRequests.cs
+│   ├── PositivePriceFilter.cs          ← unchanged
+│   ├── ProductsApi.cs                  ← NEW: shared constants + C# 14 extension members
+│   ├── GetProducts/
+│   │   ├── GetProductsEndpoint.cs      ← Request, Response, Carter module
+│   │   └── GetProductsHandler.cs       ← Query, Result, Handler
+│   ├── GetProductById/
+│   │   ├── GetProductByIdEndpoint.cs
+│   │   └── GetProductByIdHandler.cs
+│   ├── CreateProduct/
+│   │   ├── CreateProductEndpoint.cs
+│   │   └── CreateProductHandler.cs
+│   ├── UpdateProduct/
+│   │   ├── UpdateProductEndpoint.cs
+│   │   └── UpdateProductHandler.cs
+│   └── DeleteProduct/
+│       ├── DeleteProductEndpoint.cs
+│       └── DeleteProductHandler.cs
+├── Catalog.API.http                    ← two expectations updated
+└── Program.cs                          ← AddCarter + MapCarter

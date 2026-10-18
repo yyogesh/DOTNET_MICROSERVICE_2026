@@ -1,5 +1,6 @@
 using Catalog.API.Products;
 using Scalar.AspNetCore;
+using Carter;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +19,8 @@ builder.Services.AddOpenApi(options =>
         return Task.CompletedTask;
     });
 });
+
+builder.Services.AddCarter(); // ICarterModule implementations are discovered automatically
 
 builder.Services.AddSingleton<InMemoryProductStore>();
 
@@ -43,6 +46,8 @@ app.MapGet("/", (IConfiguration config) => TypedResults.Ok(new
 }))
 .ExcludeFromDescription();
 
-app.MapProductEndpoints();
+// app.MapProductEndpoints();
+
+app.MapCarter();
 
 app.Run();

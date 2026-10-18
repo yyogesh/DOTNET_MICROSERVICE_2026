@@ -42,24 +42,29 @@ public sealed class InMemoryProductStore
     public Product? GetById(Guid id) =>
         _products.TryGetValue(id, out var product) ? product : null;
 
-    public Product Add(CreateProductRequest request)
-    {
-        var product = new Product(Guid.NewGuid(), request.Name, request.Description,
-            request.Category, request.Price, request.ImageUrl);
-        _products[product.Id] = product;
-        return product;
-    }
+
+    public void Add(Product product) => _products[product.Id] = product;
+
+    // public Product Add(CreateProductRequest request)
+    // {
+    //     var product = new Product(Guid.NewGuid(), request.Name, request.Description,
+    //         request.Category, request.Price, request.ImageUrl);
+    //     _products[product.Id] = product;
+    //     return product;
+    // }
 
 
-    public bool Update(Guid id, UpdateProductRequest request)
+    public bool Update(Product product)
     {
-        if (!_products.ContainsKey(id))
+        if (!_products.ContainsKey(product.Id))
         {
             return false;
         }
 
-        _products[id] = new Product(id, request.Name, request.Description,
-            request.Category, request.Price, request.ImageUrl);
+        // _products[id] = new Product(id, request.Name, request.Description,
+        //     request.Category, request.Price, request.ImageUrl);
+
+        _products[product.Id] = product;
         return true;
     }
 

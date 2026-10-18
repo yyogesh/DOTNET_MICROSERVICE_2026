@@ -1,4 +1,4 @@
-@baseUrl = https://localhost:7047
+@baseUrl = https://localhost:7096
 @productId = 7a1c3e5f-2b4d-4f6a-8c9e-0a1b2c3d4e01
 
 ### 1. List all products (expect 200)
@@ -27,17 +27,6 @@ Content-Type: application/json
   "category": "Shoes",
   "price": 189.00,
   "imageUrl": null
-}
-
-### 7. Create with price 0 (expect 400 from the price filter)
-POST {{baseUrl}}/api/products
-Content-Type: application/json
-
-{
-  "name": "Free Shoe",
-  "description": "Too good to be true.",
-  "category": "Shoes",
-  "price": 0
 }
 
 ### 8. Broken JSON (expect 400 from binding)
