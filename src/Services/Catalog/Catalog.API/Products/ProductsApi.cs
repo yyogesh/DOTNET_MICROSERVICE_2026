@@ -17,7 +17,7 @@ public static class ProductsApi
 
     extension(RouteHandlerBuilder endpoint)
     {
-        public RouteHandlerBuilder WithPrositivePrice() => 
+        public RouteHandlerBuilder WithPositivePrice() => 
         endpoint
         .AddEndpointFilter<PositivePriceFilter>()
         .ProducesValidationProblem();
