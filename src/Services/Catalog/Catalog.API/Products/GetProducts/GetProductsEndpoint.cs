@@ -1,4 +1,7 @@
 using Carter;
+
+using Catalog.API.Data;
+
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Catalog.API.Products.GetProducts;
@@ -26,17 +29,17 @@ public sealed class GetProductsEndpoint : ICarterModule
             .WithDescription("Returns all products, optionally filtered by category and by a search term in the name.");
     }
 
-    private static Ok<IReadOnlyList<GetProductsResponse>> Handle(
+    private static async Task<Ok<IReadOnlyList<GetProductsResponse>>> Handle(
         [AsParameters] GetProductsRequest request,
-        InMemoryProductStore store)
+        CatalogDbContext db, CancellationToken ct)
     {
-        var result = GetProductsHandler.Handle(
-            new GetProductsQuery(request.Category, request.Search), store);
+        var result = await GetProductsHandler.Handle(
+            new GetProductsQuery(request.Category, request.Search), db, ct);
 
         IReadOnlyList<GetProductsResponse> response =
         [
             .. result.Products.Select(p =>
-                new GetProductsResponse(p.Id, p.Name, p.Category, p.Price, p.ImageUrl))
+                new GetProductsResponse(p.Id, p.Name, p.Category.Name, p.Price, p.ImageUrl))
         ];
 
         return TypedResults.Ok(response);

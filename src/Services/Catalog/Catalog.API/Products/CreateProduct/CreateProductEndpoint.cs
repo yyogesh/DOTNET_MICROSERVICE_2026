@@ -1,4 +1,7 @@
 using Carter;
+
+using Catalog.API.Data;
+
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Catalog.API.Products.CreateProduct;
@@ -6,7 +9,7 @@ namespace Catalog.API.Products.CreateProduct;
 public sealed record CreateProductRequest(
     string Name,
     string Description,
-    string Category,
+    Guid CategoryId,
     decimal Price,
     string? ImageUrl) : IPricedRequest;
 
@@ -23,14 +26,22 @@ public sealed class CreateProductEndpoint : ICarterModule
             .WithPositivePrice();
     }
 
-    private static CreatedAtRoute<CreateProductResponse> Handle(
+    private static async Task<Results<CreatedAtRoute<CreateProductResponse>, ValidationProblem>> Handle(
         CreateProductRequest request,
-        InMemoryProductStore store)
+        CatalogDbContext db,
+        CancellationToken ct)
     {
         var command = new CreateProductCommand(
-            request.Name, request.Description, request.Category, request.Price, request.ImageUrl);
+            request.Name, request.Description, request.CategoryId, request.Price, request.ImageUrl);
 
-        var result = CreateProductHandler.Handle(command, store);
+        var result = await CreateProductHandler.Handle(command, db, ct);
+        if (result is null)
+        {
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["categoryId"] = ["No category exists with this id."]
+            });
+        }
 
         return TypedResults.CreatedAtRoute(
             new CreateProductResponse(result.Id),

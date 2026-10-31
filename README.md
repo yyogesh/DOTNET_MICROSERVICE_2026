@@ -170,3 +170,27 @@ src/Services/Catalog/Catalog.API/
 │       └── DeleteProductHandler.cs
 ├── Catalog.API.http                    ← two expectations updated
 └── Program.cs                          ← AddCarter + MapCarter
+
+
+
+
+db.Products.add(product)
+
+SaveChangesAsync()
+
+
+dotnet add package Aspire.Microsoft.EntityFrameworkCore.SqlServer
+
+
+dotnet add package Microsoft.EntityFrameworkCore.Design
+
+productName
+string  ==> nvarchar(max) 2GB
+
+
+dotnet ef migrations add InitialCreate --output-dir Data/Migrations
+
+
+dotnet ef migrations script
+
+

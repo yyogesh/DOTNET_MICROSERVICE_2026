@@ -1,4 +1,7 @@
 using Carter;
+
+using Catalog.API.Data;
+
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Catalog.API.Products.DeleteProduct;
@@ -13,11 +16,11 @@ public sealed class DeleteProductEndpoint : ICarterModule
             .WithSummary("Delete a product");
     }
 
-    private static Results<NoContent, NotFound> Handle(
+    private static async Task<Results<NoContent, NotFound>> Handle(
         Guid id,
-        InMemoryProductStore store)
+        CatalogDbContext db, CancellationToken ct)
     {
-        var result = DeleteProductHandler.Handle(new DeleteProductCommand(id), store);
+        var result = await DeleteProductHandler.Handle(new DeleteProductCommand(id), db, ct);
 
         return result.Found
             ? TypedResults.NoContent()

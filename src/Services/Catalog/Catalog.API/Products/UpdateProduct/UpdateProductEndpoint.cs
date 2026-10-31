@@ -1,4 +1,7 @@
 using Carter;
+
+using Catalog.API.Data;
+
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Catalog.API.Products.UpdateProduct;
@@ -6,7 +9,7 @@ namespace Catalog.API.Products.UpdateProduct;
 public sealed record UpdateProductRequest(
     string Name,
     string Description,
-    string Category,
+    Guid CategoryId,
     decimal Price,
     string? ImageUrl) : IPricedRequest;
 
@@ -21,18 +24,25 @@ public sealed class UpdateProductEndpoint : ICarterModule
             .WithPositivePrice();
     }
 
-    private static Results<NoContent, NotFound> Handle(
+    private static async Task<Results<NoContent, NotFound, ValidationProblem>> Handle(
         Guid id,
         UpdateProductRequest request,
-        InMemoryProductStore store)
+        CatalogDbContext db,
+        CancellationToken ct)
     {
         var command = new UpdateProductCommand(
-            id, request.Name, request.Description, request.Category, request.Price, request.ImageUrl);
+            id, request.Name, request.Description, request.CategoryId, request.Price, request.ImageUrl);
 
-        var result = UpdateProductHandler.Handle(command, store);
+        var result = await UpdateProductHandler.Handle(command, db, ct);
 
-        return result.Found
-            ? TypedResults.NoContent()
-            : TypedResults.NotFound();
+        return result.Outcome switch
+        {
+            UpdateProductOutcome.Updated => TypedResults.NoContent(),
+            UpdateProductOutcome.ProductNotFound => TypedResults.NotFound(),
+            _ => TypedResults.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["categoryId"] = ["No category exists with this id."]
+            })
+        };
     }
 }

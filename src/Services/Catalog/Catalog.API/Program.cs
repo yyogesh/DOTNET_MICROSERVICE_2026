@@ -1,6 +1,7 @@
 using Catalog.API.Products;
 using Scalar.AspNetCore;
 using Carter;
+using Catalog.API.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,8 +23,7 @@ builder.Services.AddOpenApi(options =>
 
 builder.Services.AddCarter(); // ICarterModule implementations are discovered automatically
 
-builder.Services.AddSingleton<InMemoryProductStore>();
-
+builder.AddSqlServerDbContext<CatalogDbContext>("catalogdb");
 
 var app = builder.Build();
 

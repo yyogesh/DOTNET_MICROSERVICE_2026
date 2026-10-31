@@ -1,5 +1,7 @@
 using Carter;
 
+using Catalog.API.Data;
+
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Catalog.API.Products.GetProductById;
@@ -24,23 +26,21 @@ public sealed class GetProductByIdEndpoint : ICarterModule
             .WithSummary("Get a product by id");
     }
 
-    private static Results<Ok<GetProductByIdResponse>, NotFound> Handle(
+    private static async Task<Results<Ok<GetProductByIdResponse>, NotFound>> Handle(
         Guid id,
-        InMemoryProductStore store)
+        CatalogDbContext db,
+        CancellationToken ct) 
     {
-        var result = GetProductByIdHandler.Handle(new GetProductByIdQuery(id), store);
+        var result = await GetProductByIdHandler.Handle(new GetProductByIdQuery(id), db, ct);
+
         if (result is null)
         {
             return TypedResults.NotFound();
         }
 
-        return TypedResults.Ok(new GetProductByIdResponse(
-            result.Product.Id,
-            result.Product.Name,
-            result.Product.Description,
-            result.Product.Category,
-            result.Product.Price,
-            result.Product.ImageUrl
-        ));
+
+        var p = result.Product;
+
+        return TypedResults.Ok(new GetProductByIdResponse(p.Id, p.Name, p.Description, p.Category.Name, p.Price, p.ImageUrl));
     }
 }

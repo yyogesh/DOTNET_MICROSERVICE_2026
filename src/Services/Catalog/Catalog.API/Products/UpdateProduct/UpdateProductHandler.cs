@@ -1,28 +1,44 @@
+using Catalog.API.Data;
+using Microsoft.EntityFrameworkCore;
+
 namespace Catalog.API.Products.UpdateProduct;
 
 public sealed record UpdateProductCommand(
     Guid Id,
     string Name,
     string Description,
-    string Category,
+    Guid CategoryId,
     decimal Price,
     string? ImageUrl);
 
-public sealed record UpdateProductResult(bool Found);
+public enum UpdateProductOutcome { Updated, ProductNotFound, CategoryNotFound }
+
+public sealed record UpdateProductResult(UpdateProductOutcome Outcome);
 
 public static class UpdateProductHandler
 {
-
-    public static UpdateProductResult Handle(UpdateProductCommand command, InMemoryProductStore store)
+    public static async Task<UpdateProductResult> Handle(
+        UpdateProductCommand command, CatalogDbContext db, CancellationToken ct)
     {
-        var product = new Product(
-            command.Id,
-            command.Name,
-            command.Description,
-            command.Category,
-            command.Price,
-            command.ImageUrl);
+        var product = await db.Products.FindAsync([command.Id], ct);
+        if (product is null)
+        {
+            return new(UpdateProductOutcome.ProductNotFound);
+        }
 
-        return new UpdateProductResult(store.Update(product));
+        if (product.CategoryId != command.CategoryId &&
+            !await db.Categories.AnyAsync(c => c.Id == command.CategoryId, ct))
+        {
+            return new(UpdateProductOutcome.CategoryNotFound);
+        }
+
+        product.Name = command.Name;
+        product.Description = command.Description;
+        product.CategoryId = command.CategoryId;
+        product.Price = command.Price;
+        product.ImageUrl = command.ImageUrl;
+
+        await db.SaveChangesAsync(ct);
+        return new(UpdateProductOutcome.Updated);
     }
 }
