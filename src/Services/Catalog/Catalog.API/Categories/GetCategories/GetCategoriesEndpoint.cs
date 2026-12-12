@@ -1,8 +1,8 @@
 using Carter;
 
-using Catalog.API.Data;
-
 using Microsoft.AspNetCore.Http.HttpResults;
+
+using Wolverine;
 
 namespace Catalog.API.Categories.GetCategories;
 
@@ -21,9 +21,9 @@ public sealed class GetCategoriesEndpoint : ICarterModule
     }
 
     private static async Task<Ok<IReadOnlyList<GetCategoriesResponse>>> Handle(
-        CatalogDbContext db, CancellationToken ct)
+        IMessageBus bus, CancellationToken ct)
     {
-        var result = await GetCategoriesHandler.Handle(new GetCategoriesQuery(), db, ct);
+        var result = await bus.InvokeAsync<GetCategoriesResult>(new GetCategoriesQuery(), ct);
 
         IReadOnlyList<GetCategoriesResponse> response =
         [

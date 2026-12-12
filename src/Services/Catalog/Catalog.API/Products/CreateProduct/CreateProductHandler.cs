@@ -10,19 +10,19 @@ public sealed record CreateProductCommand(
     decimal Price,
     string? ImageUrl);
 
-public sealed record CreateProductResult(Guid Id);
+// Id is null when the category does not exist.
+public sealed record CreateProductResult(Guid? Id);
 
 public static class CreateProductHandler
 {
-    // Returns null when the category does not exist.
-    public static async Task<CreateProductResult?> Handle(
+    public static async Task<CreateProductResult> Handle(
         CreateProductCommand command, CatalogDbContext db, CancellationToken ct)
     {
         var categoryExists = await db.Categories
             .AnyAsync(c => c.Id == command.CategoryId, ct);
         if (!categoryExists)
         {
-            return null;
+            return new CreateProductResult(null);
         }
 
         var product = new Product

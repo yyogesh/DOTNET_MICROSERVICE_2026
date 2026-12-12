@@ -1,8 +1,8 @@
 using Carter;
 
-using Catalog.API.Data;
-
 using Microsoft.AspNetCore.Http.HttpResults;
+
+using Wolverine;
 
 namespace Catalog.API.Products.DeleteProduct;
 
@@ -18,9 +18,9 @@ public sealed class DeleteProductEndpoint : ICarterModule
 
     private static async Task<Results<NoContent, NotFound>> Handle(
         Guid id,
-        CatalogDbContext db, CancellationToken ct)
+        IMessageBus bus, CancellationToken ct)
     {
-        var result = await DeleteProductHandler.Handle(new DeleteProductCommand(id), db, ct);
+        var result = await bus.InvokeAsync<DeleteProductResult>(new DeleteProductCommand(id), ct);
 
         return result.Found
             ? TypedResults.NoContent()

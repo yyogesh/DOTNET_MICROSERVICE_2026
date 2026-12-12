@@ -1,8 +1,8 @@
 using Carter;
 
-using Catalog.API.Data;
-
 using Microsoft.AspNetCore.Http.HttpResults;
+
+using Wolverine;
 
 namespace Catalog.API.Products.CreateProduct;
 
@@ -28,14 +28,14 @@ public sealed class CreateProductEndpoint : ICarterModule
 
     private static async Task<Results<CreatedAtRoute<CreateProductResponse>, ValidationProblem>> Handle(
         CreateProductRequest request,
-        CatalogDbContext db,
+        IMessageBus bus,
         CancellationToken ct)
     {
         var command = new CreateProductCommand(
             request.Name, request.Description, request.CategoryId, request.Price, request.ImageUrl);
 
-        var result = await CreateProductHandler.Handle(command, db, ct);
-        if (result is null)
+        var result = await bus.InvokeAsync<CreateProductResult>(command, ct);
+        if (result.Id is not { } id)
         {
             return TypedResults.ValidationProblem(new Dictionary<string, string[]>
             {
@@ -44,8 +44,8 @@ public sealed class CreateProductEndpoint : ICarterModule
         }
 
         return TypedResults.CreatedAtRoute(
-            new CreateProductResponse(result.Id),
+            new CreateProductResponse(id),
             ProductsApi.GetProductByIdRoute,
-            new { id = result.Id });
+            new { id });
     }
 }

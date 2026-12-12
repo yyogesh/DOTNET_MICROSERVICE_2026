@@ -1,8 +1,8 @@
 using Carter;
 
-using Catalog.API.Data;
-
 using Microsoft.AspNetCore.Http.HttpResults;
+
+using Wolverine;
 
 namespace Catalog.API.Products.GetProductById;
 
@@ -28,12 +28,12 @@ public sealed class GetProductByIdEndpoint : ICarterModule
 
     private static async Task<Results<Ok<GetProductByIdResponse>, NotFound>> Handle(
         Guid id,
-        CatalogDbContext db,
-        CancellationToken ct) 
+        IMessageBus bus,
+        CancellationToken ct)
     {
-        var result = await GetProductByIdHandler.Handle(new GetProductByIdQuery(id), db, ct);
+        var result = await bus.InvokeAsync<GetProductByIdResult>(new GetProductByIdQuery(id), ct);
 
-        if (result is null)
+        if (result.Product is null)
         {
             return TypedResults.NotFound();
         }

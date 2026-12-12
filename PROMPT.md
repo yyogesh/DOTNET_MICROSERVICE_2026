@@ -44,3 +44,58 @@ Rules:
 - Keep the HTTP behaviour exactly the same: 200 with the product, 404 when not found.
 
 Show the diff for both files and explain each change in two or three lines.
+
+
+
+
+Now move GetProducts, CreateProduct, UpdateProduct, DeleteProduct and
+GetCategories to Wolverine, the same way as @GetProductByIdEndpoint.cs.
+
+- Every endpoint uses IMessageBus and InvokeAsync<TResult>, with the exact
+  result type its handler returns.
+- If a handler can return null, change its result so it always returns an
+  object. For CreateProduct: CreateProductResult holds a nullable Guid Id,
+  and null means the category does not exist.
+- Do not change a handler that already never returns null.
+- After the change, no endpoint file may mention CatalogDbContext.
+- Keep all routes, status codes and response JSON exactly the same.
+
+Build, then give me a table: slice, files changed, and why.
+
+
+Do not change any files.
+
+We never registered our handlers in Program.cs, but Wolverine finds them.
+Explain how, using @GetProductByIdHandler.cs as the example.
+
+1. Which rules must the class and the method follow?
+2. How does Wolverine know which handler belongs to which message?
+3. Where do the db and ct parameters come from?
+4. Which projects does Wolverine search for handlers?
+5. Give me two small changes that would make Wolverine NOT find this handler.
+
+Use simple English and short answers.
+
+
+
+
+Add a ProductCreated event to the CreateProduct slice, as a Wolverine
+cascading message.
+
+1. In Products/CreateProduct, create a record
+   ProductCreated(Guid ProductId, string Name, decimal Price).
+2. In the same folder, create ProductCreatedHandler: a normal (non-static)
+   class that gets ILogger<ProductCreatedHandler> in its constructor and
+   logs one structured line with the id, name and price.
+3. Change CreateProductHandler to return a tuple
+   (CreateProductResult, ProductCreated?). Return the event only when a
+   product was saved; return null for the event when the category
+   does not exist.
+
+Do not change CreateProductEndpoint. It must keep calling
+InvokeAsync<CreateProductResult>.
+Do not inject IMessageBus or call PublishAsync inside the handler;
+use the return value.
+
+After the code, explain in simple words how Wolverine decides which tuple
+item goes back to the endpoint and what happens to the other one.

@@ -201,3 +201,16 @@ Command Query Responsibility Segregation
 1.  Wolverine is a free .NET library that delivers messages to handlers, inside one service today and between services through RabbitMQ in Phase 4.
 2.  A handler is a plain class with a Handle method; Wolverine finds it by its name, with no registration code and no interfaces to implement.
 3.  When the app starts, Wolverine writes a small piece of C# code for each handler that creates the services and calls our method. Since Wolverine 6, the compiler for that code is in a separate package, WolverineFx.RuntimeCompilation.
+
+
+
+
+• IMessageBus bus replaces CatalogDbContext db. The endpoint no longer knows a database exists.
+• bus.InvokeAsync<GetProductByIdResult>(...) in plain words: "Find whoever handles this message, run it now, wait, and give me back the answer of this type."
+• new GetProductByIdQuery(id) is the message. Wolverine looks at its type to find the handler.
+• ct is passed on, and Wolverine gives it to the handler's CancellationToken parameter.
+• result.Product is null replaces result is null. The rest is the same as Day 4.
+
+
+
+Our handlers are static and get services as method parameters. A handler can also be a normal class that gets services in its constructor, like a controller. We need the second style in Prompt 6, for one simple reason: C# does not allow a static class inside <...>, so a static handler cannot ask for ILogger<ItsOwnName>.

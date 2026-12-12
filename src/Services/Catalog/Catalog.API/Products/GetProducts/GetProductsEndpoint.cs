@@ -1,8 +1,8 @@
 using Carter;
 
-using Catalog.API.Data;
-
 using Microsoft.AspNetCore.Http.HttpResults;
+
+using Wolverine;
 
 namespace Catalog.API.Products.GetProducts;
 
@@ -31,10 +31,10 @@ public sealed class GetProductsEndpoint : ICarterModule
 
     private static async Task<Ok<IReadOnlyList<GetProductsResponse>>> Handle(
         [AsParameters] GetProductsRequest request,
-        CatalogDbContext db, CancellationToken ct)
+        IMessageBus bus, CancellationToken ct)
     {
-        var result = await GetProductsHandler.Handle(
-            new GetProductsQuery(request.Category, request.Search), db, ct);
+        var result = await bus.InvokeAsync<GetProductsResult>(
+            new GetProductsQuery(request.Category, request.Search), ct);
 
         IReadOnlyList<GetProductsResponse> response =
         [

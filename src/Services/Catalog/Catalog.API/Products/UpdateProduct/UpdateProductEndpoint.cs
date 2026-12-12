@@ -1,8 +1,8 @@
 using Carter;
 
-using Catalog.API.Data;
-
 using Microsoft.AspNetCore.Http.HttpResults;
+
+using Wolverine;
 
 namespace Catalog.API.Products.UpdateProduct;
 
@@ -27,13 +27,13 @@ public sealed class UpdateProductEndpoint : ICarterModule
     private static async Task<Results<NoContent, NotFound, ValidationProblem>> Handle(
         Guid id,
         UpdateProductRequest request,
-        CatalogDbContext db,
+        IMessageBus bus,
         CancellationToken ct)
     {
         var command = new UpdateProductCommand(
             id, request.Name, request.Description, request.CategoryId, request.Price, request.ImageUrl);
 
-        var result = await UpdateProductHandler.Handle(command, db, ct);
+        var result = await bus.InvokeAsync<UpdateProductResult>(command, ct);
 
         return result.Outcome switch
         {
