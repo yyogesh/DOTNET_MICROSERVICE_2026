@@ -99,3 +99,21 @@ use the return value.
 
 After the code, explain in simple words how Wolverine decides which tuple
 item goes back to the endpoint and what happens to the other one.
+
+
+
+Add a short section "Wolverine conventions" to CLAUDE.md in the repo root.
+Keep it under 12 lines. Include these rules:
+
+- Wolverine 6 (WolverineFx + WolverineFx.RuntimeCompilation) is our mediator.
+  Never use MediatR, IRequest or IRequestHandler.
+- Handlers: public class ending in Handler, method named Handle, message as
+  the first parameter. Static class with method injection by default;
+  instance class only when constructor injection is needed (e.g. ILogger<T>).
+- Never register handlers by hand; Wolverine discovers them.
+- Endpoints use IMessageBus.InvokeAsync<TResult>, never a DbContext.
+- Handlers called with InvokeAsync<T> never return null; put the null inside
+  the result record.
+- Publish events by returning them (cascading messages), not with PublishAsync.
+
+Show me the new section.
