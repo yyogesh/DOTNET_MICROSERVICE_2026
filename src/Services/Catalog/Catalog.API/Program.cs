@@ -2,6 +2,7 @@ using Catalog.API.Products;
 using Scalar.AspNetCore;
 using Carter;
 using Catalog.API.Data;
+using Wolverine;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +25,11 @@ builder.Services.AddOpenApi(options =>
 builder.Services.AddCarter(); // ICarterModule implementations are discovered automatically
 
 builder.AddSqlServerDbContext<CatalogDbContext>("catalogdb");
+
+builder.Host.UseWolverine(opts =>
+{
+    opts.UseRuntimeCompilation();
+});
 
 var app = builder.Build();
 

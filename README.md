@@ -194,3 +194,10 @@ dotnet ef migrations add InitialCreate --output-dir Data/Migrations
 dotnet ef migrations script
 
 
+Command Query Responsibility Segregation
+
+
+
+1.  Wolverine is a free .NET library that delivers messages to handlers, inside one service today and between services through RabbitMQ in Phase 4.
+2.  A handler is a plain class with a Handle method; Wolverine finds it by its name, with no registration code and no interfaces to implement.
+3.  When the app starts, Wolverine writes a small piece of C# code for each handler that creates the services and calls our method. Since Wolverine 6, the compiler for that code is in a separate package, WolverineFx.RuntimeCompilation.

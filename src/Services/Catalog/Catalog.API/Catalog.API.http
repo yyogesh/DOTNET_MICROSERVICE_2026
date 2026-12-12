@@ -49,3 +49,6 @@ Content-Type: application/json
 
 ### 10. Delete (expect 204, then 404 if you send it again)
 DELETE {{baseUrl}}/api/products/{{productId}}
+
+### 11. List categories (expect 200, each with id and name)
+GET {{baseUrl}}/api/categories
